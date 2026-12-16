@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>regulation wheel</title>
+    <link rel="icon" href="regulation-favicon.ico">
+    <link rel="stylesheet" href="wheel-css.css">
+    <script src="randomisation-counter.js" defer></script>
+    <script src="regulation-names.js" defer></script>
+    <script src="wheel-sounds.js" defer></script>
+    <script src="wheel-js.js" defer></script>
+</head>
+<body>
+    <header class="regulation-header">
+        <a href="./" aria-label="regulation supplementals">◀</a>
+        <h1>regulation wheel <img src="regulation-logo-white.png" alt=""></h1>
+        <a href="https://regulatreon.com" target="_blank"><img src="patreon.png" alt="Patreon"></a>
+    </header>
+
+    <main>
+        <div class="wheel-bar">
+            <div id="tabs" role="group" aria-label="wheels"></div>
+            <button id="add-wheel">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+                add wheel
+            </button>
+            <button id="delete-wheel" title="delete wheel" aria-label="delete wheel" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+            </button>
+        </div>
+
+        <div class="workspace">
+            <section class="spinner" aria-label="wheel">
+                <button id="wheel" aria-label="spin the wheel">
+                    <canvas width="1200" height="1200"></canvas>
+                    <img class="hub" src="regulation-logo-white.png" alt="Regulation Logo">
+                    <svg class="pointer" viewBox="0 0 48 58" aria-hidden="true">
+                        <path d="M4 18A20 16 0 0 1 44 18Q44 23 40 30L27 53Q24 58 21 53L8 30Q4 23 4 18Z" fill="white" stroke="black" stroke-width="3"/>
+                        <circle cx="24" cy="19" r="6" fill="black"/>
+                    </svg>
+                </button>
+                <div class="spin-controls">
+                    <button id="spin">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11A8 8 0 1 0 18 18M20 4v7h-7"/></svg>
+                        <span>spin wheel</span>
+                    </button>
+                    <button id="sound-toggle" aria-label="wheel sounds" aria-pressed="true" title="mute wheel sounds">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+                            <path class="sound-on" d="M16 9a5 5 0 0 1 0 6M19 6a9 9 0 0 1 0 12"/>
+                            <path class="sound-off" d="m16 10 5 5m0-5-5 5"/>
+                        </svg>
+                    </button>
+                </div>
+            </section>
+
+            <section class="editor" aria-label="wheel settings">
+                <div class="editor-tabs" role="tablist" aria-label="wheel settings">
+                    <button role="tab" id="items-tab" aria-controls="items-panel" aria-selected="true">wheel items <span id="count"></span></button>
+                    <button role="tab" id="sounds-tab" aria-controls="sounds-panel" aria-selected="false" tabindex="-1">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4.5-9v14M12 2v20m4.5-15v10M21 10v4"/></svg>
+                        sounds
+                    </button>
+                </div>
+                <div id="items-panel" role="tabpanel" aria-labelledby="items-tab">
+                    <textarea id="entry" rows="6" aria-label="wheel items, one item per line" placeholder="type or paste one item per line...&#10;use “go to wheel 3” to link any wheel number" spellcheck="false"></textarea>
+                    <div id="links"></div>
+                    <button id="add-names">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>
+                        add regulation names
+                    </button>
+                    <div class="name-options">
+                        <button id="use-nicknames" aria-pressed="false">use nicknames</button>
+                        <button id="bakers" aria-pressed="false" title="add or remove Johnny Caviar">baker’s regulation</button>
+                    </div>
+                    <div class="randomiser">
+                        <button id="shuffle">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.4-1.7 4.5-3M14.5 9C16 7 17 6 19 6h2m-3-3 3 3-3 3"/></svg>
+                            randomise order
+                        </button>
+                        <output id="clickCounter" for="shuffle" aria-label="times randomised">0</output>
+                    </div>
+                    <div class="modes" role="group" aria-label="wheel colors">
+                        <label><input type="radio" name="mode" value="color" checked>color mode</label>
+                        <label><input type="radio" name="mode" value="regulation">regulation mode</label>
+                    </div>
+                    <details id="name-colors">
+                        <summary>name color overrides</summary>
+                        <div id="swatches"></div>
+                        <label><input id="use-name-colors" type="checkbox">use name colors in regulation mode</label>
+                        <button id="reset-colors">reset colors</button>
+                    </details>
+                </div>
+                <div id="sounds-panel" role="tabpanel" aria-labelledby="sounds-tab" hidden>
+                    <label for="spin-sound">spin sound</label>
+                    <div class="sound-option">
+                        <select id="spin-sound">
+                            <option value="ticks">wheel ticks</option>
+                            <option value="groan">groan tubes</option>
+                            <option value="off">off</option>
+                        </select>
+                        <button aria-label="preview spin sound" data-preview="spin-sound">▶ preview</button>
+                    </div>
+                    <label for="winner-sound">winner sound</label>
+                    <div class="sound-option">
+                        <select id="winner-sound">
+                            <option value="chime">winner chime</option>
+                            <option value="groan">groan tubes</option>
+                            <option value="off">off</option>
+                        </select>
+                        <button aria-label="preview winner sound" data-preview="winner-sound">▶ preview</button>
+                    </div>
+                    <p class="sound-credit">
+                        Groan tubes edited from <a href="https://freesound.org/people/AshFox/sounds/213937/" target="_blank">Groan Toy Long</a>
+                        by AshFox (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank">CC BY 3.0</a>).
+                    </p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <dialog id="selection" aria-labelledby="result">
+        the wheel chose
+        <output id="result"></output>
+        <form method="dialog">
+            <button id="remove-winner" value="remove">remove</button>
+            <button id="keep-winner" value="keep" autofocus>keep</button>
+        </form>
+    </dialog>
+
+    <footer class="regulation-credit">
+        <a href="https://www.patreon.com/TheRegulationPod" target="_blank">regulation podcast</a>
+        <span>//</span>
+        <a href="https://www.reddit.com/user/seanbear/" target="_blank">seanbear</a>
+    </footer>
+
+    <template id="active-tab">
+        <div class="active-tab">
+            <button title="rename wheel">
+                <span></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></svg>
+            </button>
+            <input aria-label="wheel name" maxlength="40" autocomplete="off" hidden>
+        </div>
+    </template>
+</body>
+</html>

@@ -3,53 +3,50 @@ document.addEventListener('DOMContentLoaded', () => {
     const toggleButton = document.getElementById('toggleGrid');
     const nameContainer = document.getElementById('nameContainer');
     const randomizeButton = document.querySelector('.regulation-randomize');
-    const clickCounter = document.getElementById('clickCounter');
+    const counter = new RandomisationCounter(document.getElementById('clickCounter'));
+    counter.render();
     const addButton = document.getElementById('addButton');
     const subtractButton = document.getElementById('subtractButton');
 
     let isSixByFour = false;
     let extraItems = [];
     let extraNameBox = null;
-    let repeatCount = 0;
 
 /******** nicknames ********/
 
-    const nicknameMap = {
-        "andrew": "dilly pop",
-        "eric": "lil' sketti",
-        "gavin": "triggerman",
-        "geoff": "the candy man",
-        "nick": "babyface"
+    const nicknameButton = document.getElementById('use-nicknames');
+    let useNicknames = false;
+    const originalName = field => field.dataset.originalValue ?? field.value;
+
+    function displayName(field, name, preview = false) {
+        const member = regulationMember(name);
+        if (member && (useNicknames || preview)) {
+            field.dataset.originalValue = name;
+            field.value = member.nickname.toLowerCase();
+        } else {
+            delete field.dataset.originalValue;
+            field.value = name;
+        }
+    }
+
+    nicknameButton.onclick = () => {
+        useNicknames = !useNicknames;
+        nicknameButton.setAttribute('aria-pressed', useNicknames);
+        nameContainer.querySelectorAll('textarea').forEach(field => displayName(field, originalName(field)));
     };
 
-    const reverseNicknameMap = Object.fromEntries(
-        Object.entries(nicknameMap).map(([k, v]) => [v, k])
-    );
-
-/******** nickname hover ********/
-
-    document.addEventListener('mouseover', e => {
-        const t = e.target;
-        if (!t.matches('.regulation-name-box textarea')) return;
-
-        const value = t.value.trim().toLowerCase();
-
-        if (nicknameMap[value]) {
-            t.dataset.originalValue = value;
-            t.value = nicknameMap[value];
+    // Keep the original hover preview when persistent nicknames are off.
+    nameContainer.addEventListener('mouseover', ({ target }) => {
+        if (!useNicknames && target.matches('textarea:not(:focus)')) {
+            displayName(target, originalName(target), true);
         }
     });
-
-    document.addEventListener('mouseout', e => {
-        const t = e.target;
-        if (!t.matches('.regulation-name-box textarea')) return;
-
-        const value = t.value.trim().toLowerCase();
-
-        if (reverseNicknameMap[value]) {
-            t.value = reverseNicknameMap[value];
-            delete t.dataset.originalValue;
-        }
+    nameContainer.addEventListener('mouseout', ({ target }) => {
+        if (!useNicknames && target.dataset.originalValue) displayName(target, originalName(target));
+    });
+    nameContainer.addEventListener('input', ({ target }) => delete target.dataset.originalValue);
+    nameContainer.addEventListener('focusout', ({ target }) => {
+        if (target.matches('textarea')) displayName(target, originalName(target));
     });
 
 /******** box images ********/
@@ -81,60 +78,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function randomizeNames() {
 
-        document.querySelectorAll('.regulation-name-box textarea').forEach(t => {
-            const val = t.value.trim().toLowerCase();
-            if (reverseNicknameMap[val]) {
-                t.value = reverseNicknameMap[val];
-            }
-            delete t.dataset.originalValue;
-        });
-
-        const nameBoxes = Array.from(nameContainer.querySelectorAll('.regulation-name-box'));
-        const names = nameBoxes.map(box => box.querySelector('textarea').value.trim());
+        const fields = Array.from(nameContainer.querySelectorAll('textarea'));
+        const names = fields.map(originalName);
 
         for (let i = names.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [names[i], names[j]] = [names[j], names[i]];
         }
 
-        nameBoxes.forEach((box, index) => {
-            box.querySelector('textarea').value = names[index];
-        });
+        fields.forEach((field, index) => displayName(field, names[index]));
 
-        let currentCount;
-        if (clickCounter.textContent === "nice") {
-            currentCount = 69;
-        } else if (clickCounter.textContent === "summer of 98") {
-            currentCount = 98;
-        } else if (clickCounter.textContent === "blaze it") {
-            currentCount = 420;
-        } else if (clickCounter.textContent === "16") {
-            currentCount = 16;
-        } else if (clickCounter.textContent === "baker's regulation") {
-            currentCount = 6;
-        } else {
-            currentCount = parseInt(clickCounter.textContent);
-        }
-
-        if (currentCount === 68) {
-            clickCounter.textContent = "nice";
-        } else if (currentCount === 97) {
-            clickCounter.textContent = "summer of 98";
-        } else if (currentCount === 5) {
-            clickCounter.textContent = "baker's regulation";
-        } else if (currentCount === 419) {
-            clickCounter.textContent = "blaze it";
-        } else if (currentCount === 16 && repeatCount < 4) {
-            repeatCount++;
-            clickCounter.innerHTML = `16 <span style="opacity: 0.7;">(${16 + repeatCount})</span>`;
-        } else {
-            if (currentCount === 16) {
-                repeatCount = 0;
-                clickCounter.textContent = "21";
-            } else {
-                clickCounter.textContent = currentCount + 1;
-            }
-        }
+        counter.increment();
     }
 
 /******** graysie toggle ********/
@@ -170,7 +124,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!extraNameBox) {
                 extraNameBox = document.createElement('div');
                 extraNameBox.className = 'regulation-name-box';
-                extraNameBox.innerHTML = '<textarea placeholder="">johnny caviar</textarea>';
+                const field = document.createElement('textarea');
+                field.value = bakersName.toLowerCase();
+                extraNameBox.append(field);
                 nameContainer.appendChild(extraNameBox);
             }
         }

@@ -329,7 +329,7 @@ button#addButton, button#subtractButton {
     border: 0px;
     color: #FFF;
     font-family: Helvetica;
-    border-radius: 10px;
+    border-radius: 15px;
     font-weight: bold;
     transition: 0.4s;
     display: flex;

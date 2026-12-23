@@ -135,9 +135,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 clickCounter.textContent = currentCount + 1;
             }
         }
+        updateBoxImages();
     }
+    
 
-/******** graysie toggle ********/
+
+/******** bakers regulation toggle ********/
 
     function toggleGrid() {
         if (isSixByFour) {
@@ -221,3 +224,34 @@ function myFunction() {
     x.style.display = "block";
   }
 }
+
+/******** name box images ********/
+
+const toggleBoxImages = document.getElementById('toggleBoxImages');
+
+const nameImages = {
+    "andrew": "https://github.com/regulationdrafts/regulationdrafts.github.io/blob/main/andrew.png?raw=true",
+    "nick": "https://github.com/regulationdrafts/regulationdrafts.github.io/blob/main/nick.png?raw=true",
+    "eric": "https://github.com/regulationdrafts/regulationdrafts.github.io/blob/main/eric.png?raw=true",
+    "geoff": "https://github.com/regulationdrafts/regulationdrafts.github.io/blob/main/geoff.png?raw=true",
+    "gavin": "https://github.com/regulationdrafts/regulationdrafts.github.io/blob/main/gavin.png?raw=true"
+};
+
+let boxImagesEnabled = false;
+
+function updateBoxImages() {
+    document.querySelectorAll('.regulation-name-box textarea').forEach(textarea => {
+        const name = textarea.value.trim().toLowerCase();
+
+        if (boxImagesEnabled && nameImages[name]) {
+            textarea.style.backgroundImage = `url("${nameImages[name]}")`;
+        } else {
+            textarea.style.backgroundImage = '';
+        }
+    });
+}
+
+toggleBoxImages.addEventListener('click', () => {
+    boxImagesEnabled = !boxImagesEnabled;
+    updateBoxImages();
+});

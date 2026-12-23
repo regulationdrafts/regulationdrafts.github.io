@@ -102,6 +102,13 @@ home-button:hover, regulation-patreon:hover {
     border-radius: 15px;
 }
 
+.regulation-name-box textarea {
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    text-shadow: 1px 1px 3px #000;
+}
+
 /******** draft grid ********/
 
 .regulation-item {
@@ -315,18 +322,47 @@ button#addButton, button#subtractButton {
 }
 
 .waiting-button {
-    padding: 10px;
+    padding: 1px;
     font-size: 16px;
     cursor: pointer;
     background-color: #121212;
     border: 0px;
     color: #FFF;
     font-family: Helvetica;
-    width: 39px;
-    border-radius: 15px;
+    border-radius: 10px;
     font-weight: bold;
     transition: 0.4s;
     display: flex;
     align-items: center;
-    justify-content: center;
+justify-content: flex-start;
+}
+
+.waiting-button {
+  color: white;
+  text-decoration: none;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  overflow:hidden;
+  width: auto;
+  max-width: 32px; /** I'm animating max-width because width needs to be auto, and auto can't be animated **/
+  -webkit-transition: max-width .5s;
+  transition: max-width 1.5s;
+}
+
+.waiting-button:hover {
+  max-width: 300px;
+}
+
+.icon {
+  margin-right: 15px;
+  padding: 0px 8px;
+  display: flex;
+  align-items: center;
+}
+
+.waiting-text {
+    white-space: nowrap;
+    font-size: 14px;
+    padding-right: 15px;
 }
